@@ -136,6 +136,26 @@
   --font-hindi-reading: 'Tiro Devanagari Hindi', 'Noto Serif', serif;
 }
 
+/* Home page: high-legibility faces that stay readable at a distance.
+ *   headings -> Literata (sturdy low-contrast book serif, big x-height) + Noto Serif Devanagari
+ *   body/UI  -> Atkinson Hyperlegible Next (Braille Institute; unambiguous letterforms)
+ *   Devanagari -> Noto Serif Devanagari first (heavier strokes than Tiro / calligraphic Amita)
+ * Scoped to the WelcomeScreen wrapper so reader pages keep the reading set. */
+:root:not([data-typography="classic"]) .home-typography {
+  --font-indic-reading: 'Noto Serif Devanagari', 'Tiro Devanagari Sanskrit', 'Noto Serif Tamil', 'Noto Serif Telugu',
+    'Noto Serif Kannada', 'Noto Serif Malayalam', 'Noto Serif Bengali', 'Noto Serif Gujarati',
+    'Noto Serif Gurmukhi', 'Noto Serif Oriya';
+  --font-serif: 'Literata', 'Noto Serif Devanagari', Georgia, serif;
+  --font-sans: 'Atkinson Hyperlegible Next', var(--font-indic-reading), system-ui, sans-serif;
+  --font-page-heading: 'Literata', 'Noto Serif Devanagari', Georgia, serif;
+  --font-section-heading: var(--font-serif);
+  --font-body: 'Atkinson Hyperlegible Next', var(--font-indic-reading), system-ui, sans-serif;
+  --font-reading: 'Literata', var(--font-indic-reading), Georgia, serif;
+  --font-hindi-heading: 'Noto Serif Devanagari', 'Literata', serif;
+  --font-hindi-reading: var(--font-indic-reading), 'Literata', serif;
+  font-family: var(--font-body);
+}
+
 
 .dark {
   --button-outline: rgba(255,255,255, .10);

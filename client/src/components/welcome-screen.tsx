@@ -1366,7 +1366,7 @@ export function WelcomeScreen({ books, onSelectBook, onSelectVerse, onSelectChap
 
 
   return (
-    <div className="flex-1 flex flex-col bg-[#fcf5f2] dark:bg-background relative overflow-y-auto">
+    <div className="home-typography flex-1 flex flex-col bg-[#fcf5f2] dark:bg-background relative overflow-y-auto">
       {/* ===== HERO ===== */}
       <section className="relative shrink-0 overflow-hidden px-4 pt-14 pb-12 sm:pt-16 sm:pb-14 text-center">
         {/* Home hero background art (theme-specific) — kept as a faint watermark */}
