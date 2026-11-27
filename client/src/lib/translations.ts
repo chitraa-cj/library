@@ -1,6 +1,8 @@
+import { siteUi, useSiteTranslations } from "./site-translations";
+
 type TranslationKey = keyof typeof translations.en;
 
-const translations = {
+export const translations = {
   en: {
     startReading: "Start Reading",
     tableOfContents: "Table of Contents",
@@ -7958,7 +7960,7 @@ const localeMap: Record<string, Locale> = {
   he: "he", hebrew: "he",
 };
 
-function normalizeLocale(langCode: string | null): Locale {
+export function normalizeLocale(langCode: string | null): Locale {
   if (!langCode) return "en";
   const code = langCode.toLowerCase().trim();
   return localeMap[code] || "en";
@@ -7967,9 +7969,10 @@ function normalizeLocale(langCode: string | null): Locale {
 export function useTranslation(languageCode: string | null) {
   const locale = normalizeLocale(languageCode);
   const strings = translations[locale];
+  useSiteTranslations(locale);
 
   function t(key: TranslationKey): string {
-    return strings[key] || translations.en[key] || key;
+    return strings[key] || siteUi(locale, key) || translations.en[key] || key;
   }
 
   return { t, locale };

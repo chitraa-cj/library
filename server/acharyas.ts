@@ -20,7 +20,8 @@ function acharyaPoolConfig(): pg.PoolConfig {
 }
 
 let pool: pg.Pool | null = null;
-function getPool(): pg.Pool {
+/** Read-only pool on the CMS database (ekatmadham), shared with site-translations.ts. */
+export function getPool(): pg.Pool {
   if (!pool) pool = new pg.Pool(acharyaPoolConfig());
   return pool;
 }

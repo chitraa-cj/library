@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ChevronRight, BookOpen, BookText, User, Loader2, Link as LinkIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useTranslation } from "@/lib/translations";
+import { translateContent, bookTitleTranslations, type ContentMap } from "@/lib/content-translations";
 import type { AcharyaNameRef } from "@/lib/acharya-match";
 import { granthasForAcharya, type GranthaBookRef } from "@/lib/acharya-granthas";
 
@@ -58,10 +59,11 @@ export function AcharyasPage({
   languageCode?: string | null;
 }) {
   const { t } = useTranslation(languageCode ?? null);
+  const tc: Tc = (text, map = {}) => translateContent(text, map, languageCode || "en");
   return slug ? (
-    <AcharyaDetailView slug={slug} onSelectGrantha={onSelectGrantha} onBack={() => onBack()} t={t} />
+    <AcharyaDetailView slug={slug} onSelectGrantha={onSelectGrantha} onBack={() => onBack()} t={t} tc={tc} />
   ) : (
-    <AcharyaListView onSelectAcharya={onSelectAcharya} onBack={onBack} t={t} />
+    <AcharyaListView onSelectAcharya={onSelectAcharya} onBack={onBack} t={t} tc={tc} />
   );
 }
 
@@ -73,14 +75,19 @@ function PageShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Translates acharya/grantha content into the reader's language (falls back to the original). */
+type Tc = (text: string | null | undefined, map?: ContentMap) => string;
+
 function AcharyaListView({
   onSelectAcharya,
   onBack,
   t,
+  tc,
 }: {
   onSelectAcharya: (slug: string) => void;
   onBack: () => void;
   t: (k: any) => string;
+  tc: Tc;
 }) {
   const { data, isLoading, isError } = useQuery<AcharyaListItem[]>({
     queryKey: ["/api/acharyas"],
@@ -132,13 +139,13 @@ function AcharyaListView({
               </span>
               <div className="min-w-0 flex-1">
                 <h3 className="font-serif text-base font-semibold text-foreground leading-tight truncate">
-                  {a.name_display || a.name_iast}
+                  {tc(a.name_display || a.name_iast)}
                 </h3>
                 {a.name_devanagari && (
                   <p className="font-hindi-heading text-lg text-primary/90 leading-tight truncate">{a.name_devanagari}</p>
                 )}
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-                  {a.dates && <span>{a.dates}</span>}
+                  {a.dates && <span>{tc(a.dates)}</span>}
                   {a.works_count > 0 && (
                     <span className="inline-flex items-center gap-1">
                       <BookText className="h-3 w-3" /> {a.works_count} {a.works_count === 1 ? (t("work") || "work") : (t("works") || "works")}
@@ -155,11 +162,12 @@ function AcharyaListView({
   );
 }
 
-function AcharyaDetailView({ slug, onSelectGrantha, onBack, t }: {
+function AcharyaDetailView({ slug, onSelectGrantha, onBack, t, tc }: {
   slug: string;
   onSelectGrantha?: (bookId: string) => void;
   onBack: () => void;
   t: (k: any) => string;
+  tc: Tc;
 }) {
   const { data, isLoading, isError } = useQuery<AcharyaDetail>({
     queryKey: ["/api/acharyas", slug],
@@ -200,13 +208,13 @@ function AcharyaDetailView({ slug, onSelectGrantha, onBack, t }: {
         <article className="max-w-3xl">
           <header className="border-b border-primary/15 pb-5 mb-6">
             <h1 className="font-page-heading text-3xl sm:text-4xl font-bold text-primary tracking-tight">
-              {data.name_display || data.name_iast}
+              {tc(data.name_display || data.name_iast)}
             </h1>
             {data.name_devanagari && (
               <p className="font-hindi-heading text-2xl sm:text-3xl text-foreground/90 mt-1">{data.name_devanagari}</p>
             )}
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
-              {data.dates && <span>{data.dates}</span>}
+              {data.dates && <span>{tc(data.dates)}</span>}
               {data.guru_devanagari && (
                 <span>
                   {t("guru") || "Guru"}: <span className="font-hindi-reading text-foreground/80">{data.guru_devanagari}</span>
@@ -220,11 +228,11 @@ function AcharyaDetailView({ slug, onSelectGrantha, onBack, t }: {
               {data.biography.map((sec, i) => (
                 <div key={i}>
                   {sec.heading && (
-                    <h2 className="font-hindi-heading text-xl text-primary mb-2">{sec.heading}</h2>
+                    <h2 className="font-hindi-heading text-xl text-primary mb-2">{tc(sec.heading)}</h2>
                   )}
                   {sec.paragraphs?.map((p, j) => (
                     <p key={j} className="font-hindi-reading text-[15px] sm:text-base leading-relaxed sm:leading-loose text-foreground/90 mb-3">
-                      {p}
+                      {tc(p)}
                     </p>
                   ))}
                 </div>
@@ -258,7 +266,7 @@ function AcharyaDetailView({ slug, onSelectGrantha, onBack, t }: {
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-2">
                           <span className="font-serif text-base text-foreground group-hover:text-primary transition-colors">
-                            {g.book.title}
+                            {tc(g.book.title, bookTitleTranslations)}
                           </span>
                           <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${g.role === "bhashya" ? "bg-primary/10 text-primary" : "bg-accent text-muted-foreground"}`}>
                             {g.role === "bhashya" ? "Bhāṣya" : g.role === "teeka" ? "Ṭīkā" : "Grantha"}
@@ -286,9 +294,9 @@ function AcharyaDetailView({ slug, onSelectGrantha, onBack, t }: {
               <ul className="space-y-3">
                 {data.works_list.map((w, i) => (
                   <li key={i} className="rounded-lg border border-border/50 bg-card px-4 py-3">
-                    <p className="font-hindi-reading text-base text-foreground">{w.title}</p>
+                    <p className="font-hindi-reading text-base text-foreground">{tc(w.title)}</p>
                     {w.remarks && (
-                      <p className="font-hindi-reading text-[13px] text-muted-foreground mt-1 leading-relaxed">{w.remarks}</p>
+                      <p className="font-hindi-reading text-[13px] text-muted-foreground mt-1 leading-relaxed">{tc(w.remarks)}</p>
                     )}
                   </li>
                 ))}

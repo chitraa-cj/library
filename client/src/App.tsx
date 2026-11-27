@@ -43,6 +43,7 @@ import NotFound from "@/pages/not-found";
 const AuthPage = lazy(() => import("@/pages/auth-page"));
 const TranslatePage = lazy(() => import("@/pages/translate-page"));
 import { useTranslation } from "@/lib/translations";
+import { useDomTranslation } from "@/lib/site-translations";
 import { translateContent, bookAuthorTranslations } from "@/lib/content-translations";
 import type { Book, Language } from "@shared/schema";
 import { fuzzyFilter } from "@/lib/fuzzy-search";
@@ -133,6 +134,7 @@ function HomePageContent() {
   const { user, isLoading: authLoading, isAuthenticated: isLoggedIn } = useAuth();
   const { setTheme } = useTheme();
   const { t, locale } = useTranslation(selectedCommentaryLanguage);
+  useDomTranslation(locale);
   const tc = (text: string | null | undefined, map: Record<string, Record<string, string>>) => translateContent(text, map, locale);
 
   const { data: allBooks } = useQuery<Book[]>({
@@ -987,6 +989,7 @@ function HomePageContent() {
                   onNavigate={(path, opts) => setLocation(path, opts)}
                   onBack={handleGoHome}
                   onBrowseLibrary={() => { handleGoHome(); setShowLibraryCatalog(true); }}
+                  languageCode={selectedCommentaryLanguage}
                 />
               </Suspense>
             ) : selectedBookId ? (

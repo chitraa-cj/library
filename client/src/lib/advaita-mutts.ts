@@ -150,6 +150,39 @@ export const muttsPath = (sectionId?: string, muttName?: string) =>
 
 export const PRINCIPAL_MUTTS = MUTT_SECTIONS[0];
 
+/**
+ * The fixed English wording on the mutts page. Listed here (not only inline in
+ * mutts-page.tsx) so the CMS site-content translation script picks it up too.
+ */
+export const MUTT_PAGE_LABELS = [
+  "Back to Home",
+  "Traditions of Advaita",
+  "The Advaita Mutt System",
+  "Explore the monasteries, peethas and spiritual centres associated with the Advaita tradition established by Adi Shankaracharya.",
+  "entries",
+  "also",
+  "Also known as",
+  "Known only from its listing in the source.",
+  "Open in Google Maps",
+  "Āmnāya",
+  "Veda",
+  "Mahāvākya",
+  "Presiding deity",
+  "First acharya",
+  "Founded",
+  "Lineage",
+  "Current head",
+  "Address",
+  "as of",
+  "Overview",
+  "History",
+  "Highlights",
+  "Official website",
+  "Sources",
+  "Previous",
+  "Next",
+];
+
 const warmed = new Set<string>();
 
 /**

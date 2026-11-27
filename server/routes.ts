@@ -2,6 +2,7 @@ import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { registerAcharyaRoutes } from "./acharyas";
+import { registerSiteTranslationRoutes } from "./site-translations";
 import { STRAPI_REPLACES_LOCAL } from "./strapi-merge-policy";
 import { testStrapiConnection, STRAPI_URL, invalidateBookCache, invalidateAllStrapiCaches, strapiGetVerseById, strapiGetBookVideos, invalidateVideoResourceCache } from "./strapi";
 import {
@@ -235,6 +236,8 @@ export async function registerRoutes(
 
   // Read-only acharya (guru-parampara) profiles, sourced from the CMS database.
   registerAcharyaRoutes(app);
+  // Machine translations of the site's own content (CMS `site_translations` table).
+  registerSiteTranslationRoutes(app);
 
   app.get("/api/books", async (req, res) => {
     try {
