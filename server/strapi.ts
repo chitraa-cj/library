@@ -606,6 +606,15 @@ function extractExplanationsFromTextAndTranslation(
   return explanations;
 }
 
+// A CMS number that already names its unit ("Sambandhokti 1.7", "Shloka 1.6")
+// is shown as written; only a bare number ("1.6") gets the "Mantra" prefix.
+function manthraTitle(number: string | null | undefined, globalIndex: number): string {
+  const n = number?.trim();
+  if (!n) return `Mantra ${globalIndex}`;
+  // Latin (incl. diacritics) or Devanagari letter first => it is a named label.
+  return /^[A-Za-zÀ-ɏऄ-ह]/.test(n) ? n : `Mantra ${n}`;
+}
+
 function mapManthraToVerse(
   m: any,
   bookId: string,
@@ -647,9 +656,7 @@ function mapManthraToVerse(
     }
   }
 
-  const sectionTitle = m.ShlokaManthraNumber
-    ? `Mantra ${m.ShlokaManthraNumber}`
-    : `Mantra ${globalIndex}`;
+  const sectionTitle = manthraTitle(m.ShlokaManthraNumber, globalIndex);
 
   return {
     id: verseId,
@@ -1140,7 +1147,7 @@ async function _strapiGetBookWithVerseMetaUncached(id: string): Promise<BookWith
         id: docId,
         bookId: book.id,
         verseNumber: globalIndex,
-        sectionTitle: m.ShlokaManthraNumber ? `Mantra ${m.ShlokaManthraNumber}` : `Mantra ${globalIndex}`,
+        sectionTitle: manthraTitle(m.ShlokaManthraNumber, globalIndex),
         ...legacyLevelFields(sectionPath),
         sectionPath,
         preview: previewMap.get(docId),
