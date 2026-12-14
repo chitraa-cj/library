@@ -733,11 +733,11 @@ export function BookReader({
 
   useEffect(() => {
     if (selectedCommentaryLanguage) {
+      // Switching the global language shows the mantra in that language only,
+      // rather than piling it on top of every language picked before.
       setSelectedLanguages(prev => {
-        if (prev.has(selectedCommentaryLanguage)) return prev;
-        const next = new Set(prev);
-        next.add(selectedCommentaryLanguage);
-        return next;
+        if (prev.size === 2 && prev.has("devanagari") && prev.has(selectedCommentaryLanguage)) return prev;
+        return new Set(["devanagari", selectedCommentaryLanguage]);
       });
     }
   }, [selectedCommentaryLanguage]);
